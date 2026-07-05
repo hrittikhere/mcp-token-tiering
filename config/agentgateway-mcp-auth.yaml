@@ -1,0 +1,15 @@
+mcp:
+  port: 3000
+  policies:
+    cors:
+      allowOrigins:
+        - "*"
+      allowHeaders:
+        - "*"
+      exposeHeaders:
+        - "Mcp-Session-Id"
+
+  targets:
+    - name: orders
+      mcp:
+        host: http://localhost:9000/mcp

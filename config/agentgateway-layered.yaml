@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://agentgateway.dev/schema/config
+
+binds:
+  - port: 3000
+    listeners:
+      - routes:
+          - policies:
+              cors:
+                allowOrigins:
+                  - "*"
+                allowHeaders:
+                  - "*"
+                exposeHeaders:
+                  - "Mcp-Session-Id"
+              backendAuth:
+                passthrough: {}
+              jwtAuth:
+                issuer: http://localhost:8080/realms/mcp-demo
+                audiences:
+                  - orders-agent
+                  - orders-api
+                jwks:
+                  url: http://localhost:8080/realms/mcp-demo/protocol/openid-connect/certs
+              mcpAuthorization:
+                rules:
+                  - 'mcp.tool.name == "get_order_status" && jwt.scope.contains("orders:read")'
+                  - 'mcp.tool.name == "cancel_order" && jwt.scope.contains("orders:cancel") && jwt.aud == "orders-api" && jwt.azp == "orders-agent"'
+            backends:
+              - mcp:
+                  targets:
+                    - name: orders
+                      mcp:
+                        host: http://localhost:9000/mcp
